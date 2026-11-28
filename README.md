@@ -21,7 +21,7 @@ Al primo avvio Lily ti chiede come vuoi chiamarla e (se vuoi) il tuo nome: **nie
 - 🔍 **Ricerca pronta**: scrivi «cerca risorgimento» e apre la ricerca nel browser
 - 📷 **Foto**: tocca 📷 per scattare una foto o 📎 per caricarla — appare in chat
 - 📎 **File di testo** (.txt, .md, .csv): caricali con 📎 e Lily li legge, li riassume e ci fa mappe e quiz
-- 🙋 **Lei sa da sola cosa fare**: niente pulsanti o suggerimenti superflui — e risponde anche alle domande semplici (come stai, che ore sono, chi sei…)
+- 🙋 **Lei sa da sola cosa fare**: niente pulsanti o suggerimenti superflui — e risponde anche alle domande semplici (come stai, che ore sono, chi sei, come mi chiamo…), saluta con variazioni e capisce le risposte brevi tipo «ok», «ho capito», «sì/no»
 
 ## 100% da zero, senza servizi esterni
 Lily non si collega ad alcuna AI esterna: il cervello è integrato nel file e funziona **offline**. Nessuna chiave, nessun account, nessun servizio esterno. Solo tu e lei. 🌸

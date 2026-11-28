@@ -633,6 +633,8 @@ function startTimer(raw){
   return `⏱ Timer avviato: **${min} minuti** di studio in modalità focus. Ti avviso appena finisce!\n\nConsiglio: telefono in silenzio, una cosa sola per volta. 💪`;
 }
 
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
 /* --- router del cervello locale --- */
 function localBrain(raw){
   const t = raw.toLowerCase().trim();
@@ -664,10 +666,39 @@ function localBrain(raw){
   const help = /cosa sai fare|aiuto|help|chi sei|presentati/.test(t);
   if (help) return HELP;
 
-  if (/^(ciao|hey|ehi|buongiorno|buonasera|salve|hola|hello)/.test(t))
-    return `Ciao! 🌸 Sono **${AI_NAME}**, la tua AI personale. Posso aiutarti con esercizi, riassunti, mappe, quiz e organizzazione. Da dove partiamo?`;
+  const bare = t.replace(/^(ah+|oh+|eh+|mm+)\s*/, "").replace(/[?!\s]+$/, "").trim().replace(/^h(?:i)?\s+capito$/, "ho capito");
+  const ACKS = new Set(["ok","okay","okei","okk","kk","k","perfetto","perfetta","ottimo","top","fantastico","chiaro","chiarissimo","tutto","giusto","esatto","verissimo","vero","ho","hai","capito","ricevuto","vabbè","vabe","va","bene","d'accordo","daccordo","già","nice","great","good","got","it","understood","si","sì","grazie","mille"]);
+  if (!/\bnon\b/.test(t) && bare && bare.split(/[\s,]+/).every(w => ACKS.has(w)) && /\b(ok|k|capito|perfetto|perfetta|ottimo|chiaro|chiarissimo|giusto|esatto|ricevuto|vabbè|vabe|va|bene|d'accordo|daccordo|già|nice|great|good|got it|understood)\b/.test(bare))
+    return /hai capito/.test(bare)
+      ? "Sì, ho capito tutto! 😄 Dimmi pure come proseguire: un esercizio, una spiegazione o ripartiamo da capo?"
+      : pick([
+          "Perfetto! 🌸 Se ti serve altro — esercizi, riassunti, mappe o quiz — io sono qui.",
+          "Top! 🌸 Dimmi pure il prossimo passo, partiamo subito.",
+          "Ci siamo intesi! 💪 Se vuoi mettere subito alla prova quanto imparato, ti preparo un quiz.",
+        ]);
+  if (/^(ah+|oh+|eh+|mm+)[\s!.]*$/.test(t)) return "Mmh? Scrivi pure, ti ascolto! 🌸";
+  if (/^(si|sì|yes|yeah|yep|certo|ovvio)[\s!,.]*$/.test(t))
+    return pick([
+      "Perfetto! 🌸 Allora dimmi: da cosa partiamo?",
+      "Ottimo! 💪 Scrivimi l'argomento o l'esercizio e via!",
+    ]);
+  if (/^(no|nope|nah|niente|no grazie|no, grazie)[\s!,.]*$/.test(t))
+    return "Nessun problema! 💪 Io resto qui: quando cambi idea scrivimi pure.";
 
-  if (/grazie/.test(t)) return "Di niente! È un piacere aiutarti 🌸 Se vuoi, puoi mettermi alla prova con un esercizio!";
+  if (/^(ciao|hey|hello|hi|ehi|ehilà|we|yo|buongiorno|buon pomeriggio|buonasera|salve|hola)\b/.test(t)){
+    const nome = USER_NAME ? " " + USER_NAME : "";
+    return pick([
+      `Ciao${nome}! 🌸 Sono **${AI_NAME}**, la tua AI personale. Esercizi, riassunti, mappe, quiz… da dove partiamo?`,
+      `Ehi${nome}! 🌸 Che bello vederti. Se hai compiti, dubbi o voglia di studiare insieme, io sono pronta.`,
+      `Ciao${nome}! 🌸 Come posso esserti utile? Posso spiegarti qualcosa, fare un esercizio o semplicemente due chiacchiere.`,
+    ]);
+  }
+
+  if (/grazie/.test(t)) return pick([
+    "Di niente! È un piacere aiutarti 🌸 Se vuoi, puoi mettermi alla prova con un esercizio!",
+    "Figurati! 🌸 Per questo ci sono. Altro da fare insieme?",
+    "Prego! 😄 Quando vuoi, io sono sempre qui.",
+  ]);
 
   const small = [
     [/come stai|come va|tutto bene/, () => "Sto benissimo, grazie! 🌸 E tu? Se hai un esercizio o un argomento da studiare, sono pronta."],
@@ -680,6 +711,27 @@ function localBrain(raw){
     [/sono stanc|mi sento (giù|triste|depresso)|sono (triste|giù)/, () => "Mi dispiace 🌸 Respira un attimo: vuoi un timer di pausa (scrivi «timer 5») o preferisci riprendere piano con qualcosa di leggero?"],
     [/buonanotte|notte buona/, () => "Buonanotte! 🌙 Riposati bene, domani studio fresco!"],
     [/come ti chiami|il tuo nome/, () => `Mi chiamo **${AI_NAME}** — il nome l'hai scelto tu! 😄`],
+    [/come mi chiamo|sai come mi chiamo|sai il mio nome/, () => USER_NAME ? `Ti chiami **${USER_NAME}** 🌸 me l'hai detto tu al primo avvio (e resta solo sul tuo dispositivo).` : `Non me l'hai ancora detto! 🌸 Tocca ⚙️ in alto e scrivimelo, così posso darti il benvenuto come si deve.`],
+    [/chi (ti ha creat|ti ha fatt|ti ha programmata|ti costruit)/, () => "Sono nata da codice scritto apposta per te, e il mio nome l'hai scelto tu: un'IA fatta in casa, piccola ma tutta tua 🌸"],
+    [/che lingue parli|parli (in )?inglese/, () => "Parlo italiano e me la cavo in inglese 🌸 Prova con «cos'è il present perfect» e vedi tu!"],
+    [/come funzioni|come fai a (sapere|capire)|come sei fatta|come funziona il tuo cervello/, () => "Ho un piccolo cervello scritto in codice, direttamente in questa pagina 🧠 Niente internet, niente server, niente occhi indiscreti: per questo funziono anche offline."],
+    [/\bci sei\b|^(sei (ancora )?(qui|sveglia|presente|viva))\b/, () => "Sempre! 🌸 Scrivi pure quando vuoi, io non dormo mai."],
+    [/\bscusa\b|scusami|perdonami|colpa mia/, () => "Non devi scusarti! 🌸 Qui non si sbaglia mai: dimmi pure come posso aiutarti."],
+    [/^(che |sei )?brava|complimenti|che fort|sei fort/, () => "Grazie mille! 🥰 Sono solo righe di codice, ma mi fai fare i salti di gioia. Dimmi pure il prossimo traguardo!"],
+    [/barzelletta|fammi ridere|fammi una risata/, () => pick([
+      "Perché i libri di matematica sono sempre giù di morale? Perché hanno troppi problemi! 📘",
+      "Cosa dice un atomo che perde un elettrone? «Sono positivo!» ⚛️",
+      "Qual è il colmo per un elettricista? Avere i nervi scoppiati! ⚡",
+    ])],
+    [/curiosità|raccontami qualcosa|una cosa interessante|un fatto curioso/, () => pick([
+      "Il miele non scade mai: nelle tombe egizie ne è stato trovato ancora commestibile dopo 3000 anni! 🍯",
+      "I polpi hanno tre cuori e il sangue blu! 🐙",
+      "Un fulmine è circa 5 volte più caldo della superficie del Sole. ⚡",
+      "Il cuore di una balena blu è grande quanto un'auto, e si sente a chilometri di distanza. 🐋",
+    ])],
+    [/che tempo fa|meteo|temperatura fuori/, () => "Non ho finestre sul mondo: vivo offline nel tuo browser! 🏠 Ma posso aprirti la ricerca: scrivi «cerca meteo» + la tua città e sei a posto."],
+    [/chatgpt|gemini|claude|sei migliore|sei pi(ù|u') forte/, () => "Sono molto più piccola di loro, ma ho un superpotere: vivo interamente nel tuo dispositivo 🌸 Niente account, niente server, nessuno che legge. E per lo studio faccio sul serio!"],
+    [/ti (sbagli|sei sbagliata)|hai sbagliato|non è giust/, () => "Ops! 🙈 A volte il mio cervello integrato non capisce tutto: riformula la frase o dimmi cosa volevi, e ci arrivo al volo!"],
     [/cosa (fai|stai facendo)|che fai/, () => "Ti sto aspettando! 🌸 Posso fare esercizi, riassunti, mappe, quiz o semplicemente chiacchierare. Dimmi pure!"],
   ];
   for (const [re, fn] of small){ if (re.test(t)) return fn(); }
