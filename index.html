@@ -107,6 +107,11 @@
     align-items:center; justify-content:center; padding:16px;
   }
   .modal.open{display:flex}
+  #loginFace{display:flex; justify-content:center; margin-bottom:8px}
+  #loginFace svg{width:64px; height:64px}
+  #loginSheet{text-align:center}
+  #loginSheet label{text-align:left}
+  #loginSheet h2{margin-top:4px}
   .sheet{
     background:var(--panel); border-radius:24px; padding:26px; width:100%; max-width:440px;
     max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.5);
@@ -139,8 +144,8 @@
 <header>
   <div class="logo" id="logoFace"></div>
   <div>
-    <h1>Lily<span>Vers</span>e</h1>
-    <div class="sub">studio · esercizi · ricerche · codice — solo tua</div>
+    <h1 id="aiTitle">Lily</h1>
+    <div class="sub" id="aiSub">solo tua</div>
   </div>
   <div class="spacer"></div>
   <button class="iconbtn" id="btnTasks" title="Compiti e scadenze">📋</button>
@@ -148,7 +153,6 @@
 </header>
 
 <div id="chat"></div>
-<div id="chips"></div>
 
 <div id="inputbar">
   <div id="inputwrap">
@@ -161,11 +165,25 @@
   </div>
 </div>
 
+<!-- Ingresso personale (senza account) -->
+<div class="modal" id="loginModal">
+  <div class="sheet" id="loginSheet">
+    <div id="loginFace"></div>
+    <h2>Il tuo spazio privato</h2>
+    <label>Come vuoi chiamarmi?</label>
+    <input type="text" id="inAIName" placeholder="Lily">
+    <label>E tu, come ti chiami? <span style="font-weight:400;color:var(--muted)">(facoltativo)</span></label>
+    <input type="text" id="inUserName" placeholder="Il tuo nome">
+    <div class="btnrow"><button class="btn primary" id="startBtn">Entra</button></div>
+    <div class="hint" style="margin-top:14px">Nessun account, nessuna password: tutto resta solo su questo dispositivo 🔒</div>
+  </div>
+</div>
+
 <!-- Impostazioni -->
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <h2>⚙️ Impostazioni</h2>
-    <div class="hint">🌸 Lily funziona completamente offline con il suo cervello integrato: nessuna chiave, nessun account, nessun collegamento a servizi esterni.</div>
+    <div class="hint">🌸 Funziono completamente offline con il mio cervello integrato: nessuna chiave, nessun account, nessun collegamento a servizi esterni.</div>
     <div class="btnrow">
       <button class="btn primary" id="saveSettings">Salva</button>
       <button class="btn" id="exportChat">Esporta chat</button>
@@ -206,6 +224,8 @@ let messages = LS.get("history", []);
 let tasks    = LS.get("tasks", []);
 let pending  = null;   // modalità in attesa di input (riassunto, mappa, quiz…)
 let timerEnd = null;
+let AI_NAME  = LS.get("ainame", "Lily");
+let USER_NAME = LS.get("username", "");
 
 if (window.mermaid) mermaid.initialize({ startOnLoad:false, theme:"dark", securityLevel:"loose" });
 
@@ -232,6 +252,24 @@ const FACE = `<svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.
   <path d="M46 16 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4 Z" fill="#ffd166"/>
 </svg>`;
 $("#logoFace").innerHTML = FACE;
+
+/* --- identità personale --- */
+function applyIdentity(){
+  $("#aiTitle").textContent = AI_NAME;
+  $("#aiSub").textContent = USER_NAME ? "riservata a " + USER_NAME : "solo tua";
+}
+$("#loginFace").innerHTML = FACE;
+if (!LS.get("ainame", null)) $("#loginModal").classList.add("open");
+else applyIdentity();
+$("#startBtn").onclick = () => {
+  AI_NAME = $("#inAIName").value.trim() || "Lily";
+  USER_NAME = $("#inUserName").value.trim();
+  LS.set("ainame", AI_NAME); LS.set("username", USER_NAME);
+  $("#loginModal").classList.remove("open");
+  applyIdentity();
+  welcome();
+  inputEl.focus();
+};
 
 /* ---------------- UI di base ---------------- */
 function now(){ return new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"}); }
@@ -291,24 +329,12 @@ function typing(on){
   if (on && !el){
     el = document.createElement("div");
     el.id = "typingRow"; el.className = "msg";
-    el.innerHTML = `<div class="avatar">🌸</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    el.innerHTML = `<div class="avatar">${FACE}</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
     chatEl.appendChild(el); scrollDown();
   } else if (!on && el){ el.remove(); }
 }
 
-const CHIPS = ["📖 Riassumi un testo","🧠 Crea una mappa mentale","❓ Fai un quiz","✏️ Risolvi 3x + 2 = 11","📚 Cosa conosci?","🔍 Cerca su internet","📷 Manda una foto","📋 Vedi i miei compiti","⏱ Timer di studio 25 min"];
-function showChips(){
-  $("#chips").innerHTML = "";
-  CHIPS.forEach(c => {
-    const b = document.createElement("button");
-    b.className = "chip"; b.textContent = c;
-    b.onclick = () => {
-      if (c === "📷 Manda una foto") return $("#btnPhoto").click();
-      inputEl.value = c; send();
-    };
-    $("#chips").appendChild(b);
-  });
-}
+
 
 /* ---------------- Cervello locale ---------------- */
 const STOP = new Set(("il lo la i gli le un uno una di a da in con su per tra fra e o ma anche che chi cui cui non più meno molto poco come quando dove se perché però quindi del dello della degli delle dei dal dalla dallo nel nella sul sulla al allo ai agli alle questo questa questi queste si ci vi mi ti li lo la ne sono sei siamo siete essere avere ho hai ha abbiamo avete hanno è è fait fait fatto fare fare no sì già ancora solo solo tale tali stato stata stati state sua suo sue suoi mio mia tuo tua nostro vostro loro").split(/\s+/));
@@ -623,7 +649,7 @@ function localBrain(raw){
   if (help) return HELP;
 
   if (/^(ciao|hey|ehi|buongiorno|buonasera|salve|hola|hello)/.test(t))
-    return "Ciao! 🌸 Sono Lily, la tua AI personale. Posso aiutarti con esercizi, riassunti, mappe, quiz e organizzazione. Da dove partiamo?";
+    return `Ciao! 🌸 Sono **${AI_NAME}**, la tua AI personale. Posso aiutarti con esercizi, riassunti, mappe, quiz e organizzazione. Da dove partiamo?`;
 
   if (/grazie/.test(t)) return "Di niente! È un piacere aiutarti 🌸 Se vuoi, puoi mettermi alla prova con un esercizio!";
 
@@ -656,7 +682,7 @@ function localBrain(raw){
   return `Mmh, questa va oltre il mio cervello integrato 🌱 Posso aiutarti subito con:\n\n• ✏️ **Esercizi di matematica**: espressioni, equazioni, percentuali, aree, Pitagora\n• 📖 **Riassunti** e 🔑 parole chiave dal testo che mi incolli\n• 🧠 **Mappe mentali**\n• ❓ **Quiz** sul testo che studi\n• 📋 **Compiti** e ⏱ **timer di studio**\n\nRiprova con uno dei comandi qui sopra! 🌸`;
 }
 
-const HELP = `🌸 **Ciao, sono Lily!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n📖 **«riassumi» + testo** → riassunto + parole chiave + domande\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
+const HELP = `🌸 **Ciao, sono ${AI_NAME}!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n📖 **«riassumi» + testo** → riassunto + parole chiave + domande\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
 
 /* ---------------- Invio messaggio ---------------- */
 async function send(){
@@ -743,8 +769,10 @@ $("#clearChat").onclick = () => {
   messages = []; LS.set("history", messages);
   chatEl.innerHTML = ""; $("#settingsModal").classList.remove("open"); welcome();
 };
+$("#inAIName").addEventListener("keydown", e => { if (e.key === "Enter") $("#startBtn").click(); });
+$("#inUserName").addEventListener("keydown", e => { if (e.key === "Enter") $("#startBtn").click(); });
 $("#exportChat").onclick = () => {
-  const txt = messages.map(m => `[${m.t}] ${m.role === "user" ? "Tu" : "Lily"}: ${m.text}`).join("\n\n---\n\n");
+  const txt = messages.map(m => `[${m.t}] ${m.role === "user" ? (USER_NAME || "Tu") : AI_NAME}: ${m.text}`).join("\n\n---\n\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
   a.download = "lilyverse-chat.txt"; a.click();
@@ -774,26 +802,12 @@ $("#tasksModal").onclick = e => { if (e.target === $("#tasksModal")) $("#tasksMo
 
 /* ---------------- Avvio ---------------- */
 function welcome(){
-  addMsg("assistant",
-`🌸 **Ciao! Sono Lily, la tua AI personale — e questo sito è tutto tuo.**
+  addMsg("assistant", `Ciao${USER_NAME ? " " + USER_NAME : ""}! 🌸 Sono **${AI_NAME}**.
 
-Funziono **senza internet** con questi superpoteri:
-
-✏️ **«risolvi 3x + 2 = 11»** → matematica passo per passo
-📖 **«riassumi» + testo** → riassunto + parole chiave + domande
-🧠 **«mappa» + argomento** → mappa mentale Mermaid
-❓ **«quiz» + testo** → domande per ripassare
-📋 **«compiti»** → agenda personale
-⏱ **«timer 25»** → studio in modalità focus
-📚 **«cos'è la fotosintesi»** → enciclopedia offline
-🔍 **«cerca …»** → ricerca pronta nel browser
-📷 **📷 / 📎** in basso → foto e file (i file di testo li uso davvero!)
-
-💡 **Vuoi un superpotere in più?** Chiedimelo qui in chat e lo costruisco per te!`, false);
-  showChips();
+Chiedimi quello che vuoi: un esercizio, un riassunto, una mappa, un quiz… o scrivi «aiuto» per vedere tutto quello che so fare.`, false);
 }
 messages.forEach(m => addMsg(m.role, m.text, false));
-welcome();
+if (messages.length === 0 && !$("#loginModal").classList.contains("open")) welcome();
 </script>
 </body>
 </html>

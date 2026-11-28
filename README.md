@@ -1,11 +1,14 @@
-# 🌸 LilyVerse — la tua AI personale, privata, clean con anime vibe
+# 🌸 LilyVerse — la tua AI personale, privata, minimal
 
-Un sito chat in **un unico file** (`index.html`): design minimal e arioso, mascotte kawaii, leggeri petali di sakura. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
+Un sito chat in **un unico file** (`index.html`): design minimal scuro, schermata di benvenuto personale, nessuna distrazione. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
 
 ## Come farla partire
 1. Scarica `index.html` da questo repository.
 2. Fai doppio click sul file: si apre nel browser. Fatto! ✅
 3. Funziona anche da telefono (mandati il file via email o salvalo su Google Drive).
+
+## Prima volta: benvenuto personale
+Al primo avvio Lily ti chiede come vuoi chiamarla e (se vuoi) il tuo nome: **niente account, niente password**, la scelta resta solo sul tuo dispositivo. Puoi richiamarla anche con Enter.
 
 ## Cosa sa fare (anche offline)
 - ✏️ **Matematica**: espressioni, equazioni di primo grado, percentuali, aree, Pitagora — con Dati, Metodo, Svolgimento, Risultato e Controllo
@@ -18,11 +21,12 @@ Un sito chat in **un unico file** (`index.html`): design minimal e arioso, masco
 - 🔍 **Ricerca pronta**: scrivi «cerca risorgimento» e apre la ricerca nel browser
 - 📷 **Foto**: tocca 📷 per scattare una foto o 📎 per caricarla — appare in chat
 - 📎 **File di testo** (.txt, .md, .csv): caricali con 📎 e Lily li legge, li riassume e ci fa mappe e quiz
+- 🙋 **Lei sa da sola cosa fare**: niente pulsanti o suggerimenti superflui — scrivi semplicemente
 
 ## 100% da zero, senza servizi esterni
 Lily non si collega ad alcuna AI esterna: il cervello è integrato nel file e funziona **offline**. Nessuna chiave, nessun account, nessun servizio esterno. Solo tu e lei. 🌸
 
 ## Privacy
-- Messaggi, compiti e chiave API: solo nel tuo browser
+- Messaggi, compiti, nome scelto: solo nel tuo browser
 - Nessun cookie di terze parti, nessuna statistica
 - Puoi cancellare tutto da ⚙️ → «Cancella cronologia»
