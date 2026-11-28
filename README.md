@@ -1,6 +1,6 @@
-# 🌸 LilyVerse — la tua AI personale, privata, con anime vibe!
+# 🌸 LilyVerse — la tua AI personale, privata, clean con anime vibe
 
-Un sito chat in **un unico file** (`index.html`) con mascotte kawaii, petali di sakura e stile anime. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
+Un sito chat in **un unico file** (`index.html`): design minimal e arioso, mascotte kawaii, leggeri petali di sakura. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
 
 ## Come farla partire
 1. Scarica `index.html` da questo repository.
