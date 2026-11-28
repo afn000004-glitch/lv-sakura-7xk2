@@ -1,6 +1,6 @@
 # 🌸 LilyVerse — la tua AI personale, privata, minimal
 
-Un sito chat in **un unico file** (`index.html`): design minimal scuro, schermata di benvenuto personale, nessuna distrazione. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
+Un sito chat in **un unico file** (`index.html`): design minimal **bianco e nero**, schermata di benvenuto personale, nessuna distrazione. Nessun account, nessun tracciamento: tutto resta sul tuo dispositivo.
 
 ## Come farla partire
 1. Scarica `index.html` da questo repository.
@@ -15,13 +15,13 @@ Al primo avvio Lily ti chiede come vuoi chiamarla e (se vuoi) il tuo nome: **nie
 - 📖 **Riassunti**: idee principali, parole chiave, possibili domande d'esame
 - 🧠 **Mappe mentali**: generate in codice Mermaid (esportabili come immagine su mermaid.live)
 - ❓ **Quiz**: domande a buchi sul testo che stai studiando
-- 📋 **Compiti**: agenda personale (bottone 📋 in alto)
+- 📋 **Compiti**: agenda personale — scrivi «compiti» in chat per vederli
 - ⏱ **Timer di studio**: scrivi «timer 25» per una sessione focus
 - 📚 **Mini-enciclopedia offline**: scrivi «cos'è la fotosintesi», «pitagora», «present perfect»…
 - 🔍 **Ricerca pronta**: scrivi «cerca risorgimento» e apre la ricerca nel browser
 - 📷 **Foto**: tocca 📷 per scattare una foto o 📎 per caricarla — appare in chat
 - 📎 **File di testo** (.txt, .md, .csv): caricali con 📎 e Lily li legge, li riassume e ci fa mappe e quiz
-- 🙋 **Lei sa da sola cosa fare**: niente pulsanti o suggerimenti superflui — scrivi semplicemente
+- 🙋 **Lei sa da sola cosa fare**: niente pulsanti o suggerimenti superflui — e risponde anche alle domande semplici (come stai, che ore sono, chi sei…)
 
 ## 100% da zero, senza servizi esterni
 Lily non si collega ad alcuna AI esterna: il cervello è integrato nel file e funziona **offline**. Nessuna chiave, nessun account, nessun servizio esterno. Solo tu e lei. 🌸

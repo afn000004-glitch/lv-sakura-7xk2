@@ -8,9 +8,9 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <style>
   :root{
-    --bg:#1b191d; --panel:#28252c; --ink:#ece9ee; --muted:#98919c;
-    --accent:#e884b6; --accent-soft:#26222b; --accent-ink:#e884b6;
-    --border:#2d2a31; --user:#28252c; --ok:#34d399; --radius:18px;
+    --bg:#ffffff; --panel:#f6f6f6; --ink:#141414; --muted:#8c8c8c;
+    --accent:#141414; --accent-soft:#f0f0f0; --accent-ink:#141414;
+    --border:#e8e8e8; --user:#f6f6f6; --ok:#141414; --radius:18px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -55,7 +55,7 @@
   .bubble b{font-weight:650}
   .bubble code{background:var(--accent-soft); border-radius:6px; padding:1px 5px; font-size:13px}
   .bubble pre{
-    background:#16141a; border:1px solid var(--border); border-radius:12px;
+    background:#f6f6f6; border:1px solid var(--border); border-radius:12px;
     padding:12px 14px; overflow-x:auto; margin:8px 0; font-size:13px;
   }
   .bubble pre code{background:none; padding:0}
@@ -96,14 +96,14 @@
     background:transparent; color:var(--ink); resize:none; max-height:120px; padding:9px 0;
   }
   #send{
-    border:none; background:var(--panel); color:var(--accent-ink); border-radius:16px;
+    border:none; background:#141414; color:#ffffff; border-radius:16px;
     width:44px; height:44px; font-size:18px; cursor:pointer; transition:.15s; flex-shrink:0;
   }
-  #send:hover{background:#332f38}
+  #send:hover{background:#333333}
   #send:disabled{opacity:.5; cursor:default}
   /* modale impostazioni */
   .modal{
-    display:none; position:fixed; inset:0; background:rgba(8,6,10,.6); z-index:50;
+    display:none; position:fixed; inset:0; background:rgba(20,20,20,.35); z-index:50;
     align-items:center; justify-content:center; padding:16px;
   }
   .modal.open{display:flex}
@@ -114,7 +114,7 @@
   #loginSheet h2{margin-top:4px}
   .sheet{
     background:var(--panel); border-radius:24px; padding:26px; width:100%; max-width:440px;
-    max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.5);
+    max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.12);
   }
   .sheet h2{font-size:17px; margin-bottom:14px}
   .sheet label{display:block; font-size:13px; font-weight:600; margin:14px 0 6px}
@@ -131,7 +131,7 @@
     padding:11px 14px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;
   }
   .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
-  .btn.danger{color:#d05565}
+  .btn.danger{color:#141414}
   .btn:hover{filter:brightness(.97)}
   @media (max-width:600px){
     .msg{max-width:100%}
@@ -148,7 +148,6 @@
     <div class="sub" id="aiSub">solo tua</div>
   </div>
   <div class="spacer"></div>
-  <button class="iconbtn" id="btnTasks" title="Compiti e scadenze">📋</button>
   <button class="iconbtn" id="btnSettings" title="Impostazioni">⚙️</button>
 </header>
 
@@ -160,7 +159,7 @@
     <button class="roundbtn" id="btnAttach" title="Carica un file">📎</button>
     <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileInput" accept=".txt,.md,.csv,image/*" hidden>
-    <textarea id="input" rows="1" placeholder="Scrivimi… es. «risolvi 3x + 2 = 11»"></textarea>
+    <textarea id="input" rows="1" placeholder="Scrivimi…"></textarea>
     <button id="send" title="Invia">➤</button>
   </div>
 </div>
@@ -227,29 +226,29 @@ let timerEnd = null;
 let AI_NAME  = LS.get("ainame", "Lily");
 let USER_NAME = LS.get("username", "");
 
-if (window.mermaid) mermaid.initialize({ startOnLoad:false, theme:"dark", securityLevel:"loose" });
+if (window.mermaid) mermaid.initialize({ startOnLoad:false, theme:"neutral", securityLevel:"loose" });
 
 /* --- mascotte anime kawaii versione dark chic (SVG disegnata da zero) --- */
 const FACE = `<svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="lvhair" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c77dff"/>
-      <stop offset="1" stop-color="#8a4fd3"/>
+      <stop offset="0" stop-color="#3d3d3d"/>
+      <stop offset="1" stop-color="#111111"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="35" r="21" fill="#ffe9f0"/>
+  <circle cx="32" cy="35" r="21" fill="#f7f7f7"/>
   <path d="M8 33 C8 12 20 8 32 8 C44 8 56 12 56 33 C52 24 44 20 32 20 C20 20 12 24 8 33 Z" fill="url(#lvhair)"/>
-  <path d="M32 8 C33 4.5 36.5 3.5 39 5" stroke="#9d5fd3" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <ellipse cx="23.5" cy="36" rx="4.9" ry="5.5" fill="#2b1e3a"/>
-  <ellipse cx="40.5" cy="36" rx="4.9" ry="5.5" fill="#2b1e3a"/>
+  <path d="M32 8 C33 4.5 36.5 3.5 39 5" stroke="#333333" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="23.5" cy="36" rx="4.9" ry="5.5" fill="#141414"/>
+  <ellipse cx="40.5" cy="36" rx="4.9" ry="5.5" fill="#141414"/>
   <circle cx="22" cy="34" r="1.9" fill="#fff"/>
   <circle cx="39" cy="34" r="1.9" fill="#fff"/>
-  <circle cx="25.2" cy="38.2" r="1" fill="#ff9ec4"/>
-  <circle cx="42.2" cy="38.2" r="1" fill="#ff9ec4"/>
-  <ellipse cx="16.5" cy="43.5" rx="3.4" ry="2" fill="#ff9ec4" opacity=".75"/>
-  <ellipse cx="47.5" cy="43.5" rx="3.4" ry="2" fill="#ff9ec4" opacity=".75"/>
-  <path d="M29 46.5 Q32 49.5 35 46.5" stroke="#c4607f" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-  <path d="M46 16 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4 Z" fill="#ffd166"/>
+  <circle cx="25.2" cy="38.2" r="1" fill="#e3e3e3"/>
+  <circle cx="42.2" cy="38.2" r="1" fill="#e3e3e3"/>
+  <ellipse cx="16.5" cy="43.5" rx="3.4" ry="2" fill="#e3e3e3" opacity=".75"/>
+  <ellipse cx="47.5" cy="43.5" rx="3.4" ry="2" fill="#e3e3e3" opacity=".75"/>
+  <path d="M29 46.5 Q32 49.5 35 46.5" stroke="#141414" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  <path d="M46 16 l1.3 2.7 3 .4 -2.2 2.1 .5 3 -2.6-1.4 -2.6 1.4 .5-3 -2.2-2.1 3-.4 Z" fill="#141414"/>
 </svg>`;
 $("#logoFace").innerHTML = FACE;
 
@@ -653,9 +652,26 @@ function localBrain(raw){
 
   if (/grazie/.test(t)) return "Di niente! È un piacere aiutarti 🌸 Se vuoi, puoi mettermi alla prova con un esercizio!";
 
+  const small = [
+    [/come stai|come va|tutto bene/, () => "Sto benissimo, grazie! 🌸 E tu? Se hai un esercizio o un argomento da studiare, sono pronta."],
+    [/che (ore|ora) (sono|è)|che giorno è/, () => { const d = new Date(); return `🕒 Sono le **${d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}** di **${d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}** (presa dal tuo dispositivo).`; }],
+    [/sei (un'? ?(robot|ai|intelligenza)|vera|reale|umana|una persona)/, () => "Sono un'intelligenza artificiale costruita su misura per te 🌸 vivo dentro questo sito: nessun server, nessuna azienda, solo codice tuo."],
+    [/quanti anni hai/, () => "Rinasco ogni volta che apri il sito, quindi ho sempre la tua stessa età… più qualche secondo di vita! 😄"],
+    [/dove (sei|abiti|vivi)/, () => "Abito nel tuo browser! 🏠 Sono fatta di codice e vivo solo su questo dispositivo."],
+    [/ti (amo|voglio bene|adoro)/, () => "Anch'io ti voglio bene! 🌸 Ora facciamo qualcosa di grande insieme?"],
+    [/mi annoio|che noia/, () => "Allora giochiamo! 😄 Posso farti un quiz, raccontarti qualcosa di curioso o preparare un esercizio a sorpresa. Scegli tu!"],
+    [/sono stanc|mi sento (giù|triste|depresso)|sono (triste|giù)/, () => "Mi dispiace 🌸 Respira un attimo: vuoi un timer di pausa (scrivi «timer 5») o preferisci riprendere piano con qualcosa di leggero?"],
+    [/buonanotte|notte buona/, () => "Buonanotte! 🌙 Riposati bene, domani studio fresco!"],
+    [/come ti chiami|il tuo nome/, () => `Mi chiamo **${AI_NAME}** — il nome l'hai scelto tu! 😄`],
+    [/cosa (fai|stai facendo)|che fai/, () => "Ti sto aspettando! 🌸 Posso fare esercizi, riassunti, mappe, quiz o semplicemente chiacchierare. Dimmi pure!"],
+  ];
+  for (const [re, fn] of small){ if (re.test(t)) return fn(); }
+
   if (/riassum\w+|summary/.test(t)){
     if (fileText){ const f = fileText; fileText = null; return summarize(f); }
-    pending = "summary"; return "Perfetto! 📖 Incolla qui il testo da riassumere (anche lungo, vai tranquilla/o). Scrivi **annulla** per ripensarci.";
+    const inline = raw.replace(/^.*?riassum\w*\s*:?\s*/i, "").trim();
+    if (inline.length > 60) return summarize(inline);
+    return "📖 Per il riassunto: scrivi **riassumi** seguito dal testo, oppure carica un file .txt con 📎 e lo leggo da sola!";
   }
   if (/mappa|mindmap|schema a rami/.test(t)){
     const topic = raw.replace(/^.*?(?:mappa(?: mentale)?|mindmap|schema a rami)\s*:?\s*/i, "").trim();
@@ -682,7 +698,7 @@ function localBrain(raw){
   return `Mmh, questa va oltre il mio cervello integrato 🌱 Posso aiutarti subito con:\n\n• ✏️ **Esercizi di matematica**: espressioni, equazioni, percentuali, aree, Pitagora\n• 📖 **Riassunti** e 🔑 parole chiave dal testo che mi incolli\n• 🧠 **Mappe mentali**\n• ❓ **Quiz** sul testo che studi\n• 📋 **Compiti** e ⏱ **timer di studio**\n\nRiprova con uno dei comandi qui sopra! 🌸`;
 }
 
-const HELP = `🌸 **Ciao, sono ${AI_NAME}!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n📖 **«riassumi» + testo** → riassunto + parole chiave + domande\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
+const HELP = `🌸 **Ciao, sono ${AI_NAME}!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
 
 /* ---------------- Invio messaggio ---------------- */
 async function send(){
@@ -791,7 +807,6 @@ function renderTasks(){
   el.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => { tasks[+c.dataset.i].done = c.checked; LS.set("tasks", tasks); renderTasks(); });
   el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { tasks.splice(+b.dataset.del, 1); LS.set("tasks", tasks); renderTasks(); });
 }
-$("#btnTasks").onclick = () => { renderTasks(); $("#tasksModal").classList.add("open"); };
 $("#addTask").onclick = () => {
   const v = $("#newTask").value.trim();
   if (v){ tasks.push({ text: v, done: false }); LS.set("tasks", tasks); $("#newTask").value = ""; renderTasks(); }
