@@ -125,6 +125,19 @@
   .sheet input:focus{border-color:var(--accent)}
   .sheet .hint{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5}
   .sheet .hint a{color:var(--accent-ink)}
+  #convoList{display:flex; flex-direction:column; gap:6px; margin-top:4px}
+  .convorow{display:flex; gap:6px; align-items:stretch}
+  .convoopen{
+    flex:1; min-width:0; text-align:left; border:1px solid var(--border); background:var(--panel);
+    border-radius:10px; padding:8px 12px; cursor:pointer; font-family:inherit; font-size:13px; color:var(--ink);
+  }
+  .convoopen b{display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .convoopen:hover{background:var(--accent-soft)}
+  .convodel{
+    border:1px solid var(--border); background:transparent; border-radius:10px; width:36px;
+    cursor:pointer; color:var(--muted); font-size:14px; flex-shrink:0;
+  }
+  .convodel:hover{color:var(--ink); background:var(--accent-soft)}
   .btnrow{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap}
   .btn{
     flex:1; border:1px solid var(--border); background:var(--panel); border-radius:12px;
@@ -148,6 +161,7 @@
     <div class="sub" id="aiSub">solo tua</div>
   </div>
   <div class="spacer"></div>
+  <button class="iconbtn" id="btnNew" title="Nuova chat">✚</button>
   <button class="iconbtn" id="btnSettings" title="Impostazioni">⚙️</button>
 </header>
 
@@ -183,6 +197,8 @@
   <div class="sheet">
     <h2>⚙️ Impostazioni</h2>
     <div class="hint">🌸 Funziono completamente offline con il mio cervello integrato: nessuna chiave, nessun account, nessun collegamento a servizi esterni.</div>
+    <label style="margin-top:18px">🗂 Chat salvate</label>
+    <div id="convoList"></div>
     <div class="btnrow">
       <button class="btn primary" id="saveSettings">Salva</button>
       <button class="btn" id="exportChat">Esporta chat</button>
@@ -221,6 +237,7 @@ const LS = {
 
 let messages = LS.get("history", []);
 let tasks    = LS.get("tasks", []);
+let convos  = LS.get("convos", []);   // chat salvate
 let pending  = null;   // modalità in attesa di input (riassunto, mappa, quiz…)
 let timerEnd = null;
 let AI_NAME  = LS.get("ainame", "Lily");
@@ -698,7 +715,7 @@ function localBrain(raw){
   return `Mmh, questa va oltre il mio cervello integrato 🌱 Posso aiutarti subito con:\n\n• ✏️ **Esercizi di matematica**: espressioni, equazioni, percentuali, aree, Pitagora\n• 📖 **Riassunti** e 🔑 parole chiave dal testo che mi incolli\n• 🧠 **Mappe mentali**\n• ❓ **Quiz** sul testo che studi\n• 📋 **Compiti** e ⏱ **timer di studio**\n\nRiprova con uno dei comandi qui sopra! 🌸`;
 }
 
-const HELP = `🌸 **Ciao, sono ${AI_NAME}!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
+const HELP = `🌸 **Ciao, sono ${AI_NAME}!** Ecco cosa so fare:\n\n✏️ **«risolvi 3x+2=11»** → esercizi di matematica passo per passo\n🧠 **«mappa» + argomento** → mappa mentale in codice Mermaid\n❓ **«quiz» + testo** → domande per studiare\n📋 **«compiti»** → lista, «aggiungi compito: …», «fatto 1»\n⏱ **«timer 25»** → studio in modalità focus\n📚 **«cos'è la fotosintesi»** → mini-enciclopedia offline\n💕 **Tasto ✚ in alto** → nuova chat (la vecchia resta salvata)\n🔍 **«cerca …»** → ricerca pronta nel browser\n\nSono **100% tua e privata**: nessun account, nessuna chiave, nessun servizio esterno.`;
 
 /* ---------------- Invio messaggio ---------------- */
 async function send(){
@@ -777,10 +794,48 @@ function handleFile(file, fromCamera){
 }
 
 /* ---------------- Impostazioni & compiti ---------------- */
-$("#btnSettings").onclick = () => $("#settingsModal").classList.add("open");
+$("#btnSettings").onclick = () => { renderConvos(); $("#settingsModal").classList.add("open"); };
 $("#saveSettings").onclick = () => {
   $("#settingsModal").classList.remove("open");
 };
+function renderChat(){
+  chatEl.innerHTML = "";
+  messages.forEach(m => addMsg(m.role, m.text, false));
+}
+function saveCurrentAsConvo(){
+  const first = messages.find(m => m.role === "user");
+  if (!first) return;
+  convos.unshift({ title: (first.text || "Foto").slice(0, 40), t: new Date().toLocaleString("it-IT"), messages: messages.slice(-200) });
+  if (convos.length > 20) convos = convos.slice(0, 20);
+  LS.set("convos", convos);
+}
+function newChat(){
+  if (messages.some(m => m.role === "user")) saveCurrentAsConvo();
+  messages = []; LS.set("history", messages);
+  renderChat(); welcome(); inputEl.focus();
+}
+function renderConvos(){
+  const el = $("#convoList");
+  if (!el) return;
+  el.innerHTML = convos.length ? "" : `<div class="hint">Nessuna chat salvata: con \u271a in alto inizi una chat nuova e questa viene salvata qui.</div>`;
+  convos.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "convorow";
+    row.innerHTML = `<button class="convoopen"><b></b><span class="hint"></span></button><button class="convodel" title="Elimina">\u2715</button>`;
+    row.querySelector("b").textContent = c.title;
+    row.querySelector(".hint").textContent = c.t;
+    row.querySelector(".convoopen").onclick = () => openConvo(i);
+    row.querySelector(".convodel").onclick = () => { convos.splice(i, 1); LS.set("convos", convos); renderConvos(); };
+    el.appendChild(row);
+  });
+}
+function openConvo(i){
+  if (messages.some(m => m.role === "user")) saveCurrentAsConvo();
+  messages = convos[i].messages; convos.splice(i, 1);
+  LS.set("convos", convos); LS.set("history", messages);
+  renderChat(); $("#settingsModal").classList.remove("open"); inputEl.focus();
+}
+$("#btnNew").onclick = () => { newChat(); renderConvos(); };
 $("#clearChat").onclick = () => {
   messages = []; LS.set("history", messages);
   chatEl.innerHTML = ""; $("#settingsModal").classList.remove("open"); welcome();
